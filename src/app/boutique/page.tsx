@@ -53,7 +53,7 @@ export default async function Boutique() {
             {categories.length > 1 && (
               <nav className="mb-10 flex flex-wrap gap-2" aria-label="Catégories">
                 {categories.map((c) => (
-                  <a key={c} href={`#${encodeURIComponent(c)}`} className="wk-chip hover:border-wk-accent">{c}</a>
+                  <a key={c} href={`#${encodeURIComponent(c)}`} className="wk-chip can-hover:hover:border-wk-accent">{c}</a>
                 ))}
               </nav>
             )}

@@ -62,9 +62,9 @@ export default async function Accueil() {
           <div className="lg:col-span-7">
             <p className="wk-kicker wk-rise">Soutenir l&apos;association Workyt</p>
             <h1 className="wk-title mt-6 text-[clamp(2.6rem,6.4vw,4.9rem)]">
-              <span className="wk-rise block" style={{ animationDelay: "0.08s" }}>Chaque don garde</span>
-              <span className="wk-rise block italic text-[rgba(26,21,18,0.45)]" style={{ animationDelay: "0.15s" }}>l&apos;école gratuite</span>
-              <span className="wk-rise block" style={{ animationDelay: "0.22s" }}>
+              <span className="wk-rise block" style={{ animationDelay: "0.06s" }}>Chaque don garde</span>
+              <span className="wk-rise block italic text-[rgba(26,21,18,0.45)]" style={{ animationDelay: "0.12s" }}>l&apos;école gratuite</span>
+              <span className="wk-rise block" style={{ animationDelay: "0.18s" }}>
                 <span className="relative inline-block">
                   <span className="relative z-10">pour tous</span>
                   <svg className="absolute -bottom-1 left-0 h-[0.16em] w-full" viewBox="0 0 400 14" preserveAspectRatio="none" aria-hidden>
@@ -74,19 +74,19 @@ export default async function Accueil() {
                 .
               </span>
             </h1>
-            <p className="wk-rise mt-8 max-w-[48ch] text-lg leading-relaxed text-[rgba(26,21,18,0.68)]" style={{ animationDelay: "0.3s" }}>
+            <p className="wk-rise mt-8 max-w-[48ch] text-lg leading-relaxed text-[rgba(26,21,18,0.68)]" style={{ animationDelay: "0.24s" }}>
               Cours, fiches de révision et forum d&apos;aide aux devoirs, écrits par des bénévoles. Pas d&apos;abonnement,
               pas de pub, pas de version premium : l&apos;association vit de vos dons.
             </p>
 
           </div>
 
-          <div className="wk-rise relative lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1" style={{ animationDelay: "0.25s" }}>
+          <div className="wk-rise relative lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1" style={{ animationDelay: "0.12s" }}>
             <Image src="/foxy/bonjour.svg" alt="" width={120} height={120} className="wk-float absolute -top-16 right-4 z-10 h-24 w-24 sm:h-28 sm:w-28" priority />
             <DonForm />
           </div>
 
-          <ul className="wk-rise grid max-w-xl lg:col-span-7 lg:row-start-2 lg:self-start grid-cols-2 gap-x-8 gap-y-5 sm:grid-cols-4" style={{ animationDelay: "0.38s" }}>
+          <ul className="wk-rise grid max-w-xl lg:col-span-7 lg:row-start-2 lg:self-start grid-cols-2 gap-x-8 gap-y-5 sm:grid-cols-4" style={{ animationDelay: "0.3s" }}>
               {PROMESSES.map((p) => (
                 <li key={p.label} className="border-t border-[rgba(26,21,18,0.15)] pt-3">
                   <p className="font-display text-3xl leading-none">{p.value}</p>
@@ -174,13 +174,13 @@ export default async function Accueil() {
             <details key={f.q} className="group border-b border-[rgba(26,21,18,0.12)] py-5 [&_summary::-webkit-details-marker]:hidden">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-6 font-display text-xl">
                 {f.q}
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[rgba(26,21,18,0.15)] text-lg transition-transform duration-200 group-open:rotate-45">+</span>
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[rgba(26,21,18,0.15)] text-lg transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-open:rotate-45">+</span>
               </summary>
               <p className="mt-3 max-w-[62ch] leading-relaxed text-[rgba(26,21,18,0.68)]">{f.a}</p>
             </details>
           ))}
           {PORTAIL_URL && (
-            <a href={PORTAIL_URL} className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-wk-accent hover:underline">
+            <a href={PORTAIL_URL} className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-wk-accent can-hover:hover:underline">
               Gérer mon don mensuel <ArrowRight className="h-4 w-4" />
             </a>
           )}
@@ -195,7 +195,7 @@ export default async function Accueil() {
             <Sparkles className="mr-2 inline h-3.5 w-3.5" />Même 5 €, ça compte
           </p>
           <h2 className="wk-title mt-5 max-w-[16ch] text-[clamp(2.4rem,5vw,4rem)]">Aide un élève à ne plus rester bloqué.</h2>
-          <Link href="/#don" className="wk-btn mt-8 bg-white text-wk-ink shadow-[0_4px_0_rgba(26,21,18,0.25)] hover:-translate-y-0.5">
+          <Link href="/#don" className="wk-btn mt-8 bg-white text-wk-ink shadow-[0_4px_0_rgba(26,21,18,0.25)] can-hover:hover:-translate-y-0.5 active:scale-[0.97]">
             Je fais un don <ArrowRight className="h-4 w-4" />
           </Link>
         </div>

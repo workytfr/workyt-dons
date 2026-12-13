@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
 
 // Mêmes jetons que workyt.fr (src/app/globals.css du site principal).
 const config: Config = {
@@ -25,7 +26,11 @@ const config: Config = {
       maxWidth: { site: "1280px" },
     },
   },
-  plugins: [],
+  plugins: [
+    // Effets de survol réservés aux souris : sur écran tactile, un tap
+    // déclenche :hover et l'effet reste collé.
+    plugin(({ addVariant }) => addVariant("can-hover", "@media (hover: hover) and (pointer: fine)")),
+  ],
 };
 
 export default config;

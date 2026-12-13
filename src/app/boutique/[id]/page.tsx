@@ -28,7 +28,7 @@ export default async function FicheProduit({ params }: Props) {
 
   return (
     <section className="mx-auto max-w-site px-4 py-10 sm:px-6 lg:py-16">
-      <Link href="/boutique" className="inline-flex items-center gap-2 text-sm font-semibold text-[rgba(26,21,18,0.6)] hover:text-wk-ink">
+      <Link href="/boutique" className="inline-flex items-center gap-2 text-sm font-semibold text-[rgba(26,21,18,0.6)] transition-colors duration-150 can-hover:hover:text-wk-ink">
         <ArrowLeft className="h-4 w-4" /> Boutique
       </Link>
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Heart, Lock, Repeat } from "lucide-react";
+import { Heart, LoaderCircle, Lock, Repeat } from "lucide-react";
 import { DON_MAX, DON_MIN, MONTANTS_MENSUELS, MONTANTS_PONCTUELS, RECU_FISCAL } from "@/lib/config";
 
 type Frequence = "ponctuel" | "mensuel";
@@ -53,7 +53,15 @@ export default function DonForm() {
 
   return (
     <form onSubmit={envoyer} className="wk-card p-5 sm:p-7" aria-label="Faire un don">
-      <div className="grid grid-cols-2 rounded-full bg-wk-paper-2 p-1 text-sm font-semibold" role="radiogroup" aria-label="Fréquence du don">
+      <div className="relative grid grid-cols-2 rounded-full bg-wk-paper-2 p-1 text-sm font-semibold" role="radiogroup" aria-label="Fréquence du don">
+        {/* Pastille qui glisse sous l'option choisie : translateX(100%) = sa
+            propre largeur, donc exactement une colonne. */}
+        <span
+          aria-hidden
+          className={`absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-full bg-white shadow-sm transition-transform duration-[250ms] ease-[cubic-bezier(0.77,0,0.175,1)] motion-reduce:transition-none ${
+            frequence === "mensuel" ? "translate-x-full" : "translate-x-0"
+          }`}
+        />
         {(["ponctuel", "mensuel"] as const).map((f) => (
           <button
             key={f}
@@ -61,8 +69,8 @@ export default function DonForm() {
             role="radio"
             aria-checked={frequence === f}
             onClick={() => changerFrequence(f)}
-            className={`flex items-center justify-center gap-2 rounded-full py-2.5 transition-colors ${
-              frequence === f ? "bg-white text-wk-ink shadow-sm" : "text-[rgba(26,21,18,0.55)] hover:text-wk-ink"
+            className={`relative z-10 flex items-center justify-center gap-2 rounded-full py-2.5 transition-colors duration-200 ease-out ${
+              frequence === f ? "text-wk-ink" : "text-[rgba(26,21,18,0.55)] can-hover:hover:text-wk-ink"
             }`}
           >
             {f === "mensuel" ? <Repeat className="h-4 w-4" /> : <Heart className="h-4 w-4" />}
@@ -85,10 +93,10 @@ export default function DonForm() {
                   setPreset(m);
                   setLibre("");
                 }}
-                className={`rounded-2xl border py-3.5 font-display text-xl transition-[transform,background,border-color] duration-150 active:scale-[0.97] ${
+                className={`rounded-2xl border py-3.5 font-display text-xl transition-[transform,background-color,border-color] duration-150 ease-out active:scale-[0.97] ${
                   actif
                     ? "border-wk-accent bg-[rgba(255,106,26,0.08)] text-wk-ink"
-                    : "border-[rgba(26,21,18,0.12)] bg-white hover:border-[rgba(26,21,18,0.3)]"
+                    : "border-[rgba(26,21,18,0.12)] bg-white can-hover:hover:border-[rgba(26,21,18,0.3)]"
                 }`}
               >
                 {m} €
@@ -96,7 +104,7 @@ export default function DonForm() {
             );
           })}
         </div>
-        <label htmlFor={idLibre} className="mt-3 flex items-center rounded-2xl border border-[rgba(26,21,18,0.12)] bg-white px-4 focus-within:border-wk-accent">
+        <label htmlFor={idLibre} className="mt-3 flex items-center rounded-2xl border border-[rgba(26,21,18,0.12)] bg-white px-4 transition-colors duration-150 ease-out focus-within:border-wk-accent">
           <span className="sr-only">Autre montant en euros</span>
           <input
             id={idLibre}
@@ -125,7 +133,7 @@ export default function DonForm() {
       )}
 
       <button type="submit" disabled={envoi} className="wk-btn-orange mt-6 w-full text-base">
-        <Heart className="h-5 w-5" fill="currentColor" />
+        {envoi ? <LoaderCircle className="h-5 w-5 animate-[spin_700ms_linear_infinite]" /> : <Heart className="h-5 w-5" fill="currentColor" />}
         {envoi
           ? "Ouverture du paiement…"
           : valide

@@ -16,15 +16,15 @@ export default function Header({ boutique }: { boutique: boolean }) {
         </Link>
 
         <nav className="flex items-center gap-1 text-sm font-semibold sm:gap-2" aria-label="Navigation principale">
-          <Link href="/#impact" className="hidden rounded-full px-3 py-2 text-[rgba(26,21,18,0.7)] hover:text-wk-ink md:inline">
+          <Link href="/#impact" className="hidden rounded-full px-3 py-2 text-[rgba(26,21,18,0.7)] transition-colors duration-150 can-hover:hover:text-wk-ink md:inline">
             À quoi sert un don
           </Link>
           {boutique && (
-            <Link href="/boutique" className="rounded-full px-3 py-2 text-[rgba(26,21,18,0.7)] hover:text-wk-ink">
+            <Link href="/boutique" className="rounded-full px-3 py-2 text-[rgba(26,21,18,0.7)] transition-colors duration-150 can-hover:hover:text-wk-ink">
               Boutique
             </Link>
           )}
-          <a href={WORKYT_URL} className="hidden items-center gap-1 rounded-full px-3 py-2 text-[rgba(26,21,18,0.7)] hover:text-wk-ink lg:inline-flex">
+          <a href={WORKYT_URL} className="hidden items-center gap-1 rounded-full px-3 py-2 text-[rgba(26,21,18,0.7)] transition-colors duration-150 can-hover:hover:text-wk-ink lg:inline-flex">
             workyt.fr <ArrowUpRight className="h-3.5 w-3.5" />
           </a>
           {boutique && <PanierBouton />}

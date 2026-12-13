@@ -20,20 +20,20 @@ export default function Footer({ boutique }: { boutique: boolean }) {
         <div>
           <h2 className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/45">Soutenir</h2>
           <ul className="mt-4 space-y-2.5 text-sm">
-            <li><Link href="/#don" className="text-white/80 hover:text-white">Faire un don</Link></li>
-            {boutique && <li><Link href="/boutique" className="text-white/80 hover:text-white">Boutique solidaire</Link></li>}
-            <li><a href={`${WORKYT_URL}/adhesion`} className="text-white/80 hover:text-white">Adhérer à l&apos;association</a></li>
-            <li><a href={`mailto:${CONTACT_EMAIL}`} className="text-white/80 hover:text-white">{CONTACT_EMAIL}</a></li>
+            <li><Link href="/#don" className="text-white/80 transition-colors duration-150 can-hover:hover:text-white">Faire un don</Link></li>
+            {boutique && <li><Link href="/boutique" className="text-white/80 transition-colors duration-150 can-hover:hover:text-white">Boutique solidaire</Link></li>}
+            <li><a href={`${WORKYT_URL}/adhesion`} className="text-white/80 transition-colors duration-150 can-hover:hover:text-white">Adhérer à l&apos;association</a></li>
+            <li><a href={`mailto:${CONTACT_EMAIL}`} className="text-white/80 transition-colors duration-150 can-hover:hover:text-white">{CONTACT_EMAIL}</a></li>
           </ul>
         </div>
 
         <div>
           <h2 className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/45">Informations</h2>
           <ul className="mt-4 space-y-2.5 text-sm">
-            {boutique && <li><Link href="/cgv" className="text-white/80 hover:text-white">Conditions générales de vente</Link></li>}
-            <li><a href={`${WORKYT_URL}/mentions-legales`} className="text-white/80 hover:text-white">Mentions légales</a></li>
-            <li><a href={`${WORKYT_URL}/politique-confidentialite`} className="text-white/80 hover:text-white">Confidentialité</a></li>
-            <li><a href={WORKYT_URL} className="text-white/80 hover:text-white">Retour sur workyt.fr</a></li>
+            {boutique && <li><Link href="/cgv" className="text-white/80 transition-colors duration-150 can-hover:hover:text-white">Conditions générales de vente</Link></li>}
+            <li><a href={`${WORKYT_URL}/mentions-legales`} className="text-white/80 transition-colors duration-150 can-hover:hover:text-white">Mentions légales</a></li>
+            <li><a href={`${WORKYT_URL}/politique-confidentialite`} className="text-white/80 transition-colors duration-150 can-hover:hover:text-white">Confidentialité</a></li>
+            <li><a href={WORKYT_URL} className="text-white/80 transition-colors duration-150 can-hover:hover:text-white">Retour sur workyt.fr</a></li>
           </ul>
         </div>
       </div>

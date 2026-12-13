@@ -12,6 +12,8 @@
   --wk-paper: #fdfaf4;
   --wk-paper-2: #f5efe3;
   --wk-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --wk-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --wk-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 html { scroll-behavior: smooth; }
@@ -20,6 +22,7 @@ body {
   color: var(--wk-ink);
   font-family: var(--font-montserrat), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
 }
 h1, h2, h3, h4 { font-family: var(--font-funnel-display), system-ui, sans-serif; }
 ::selection { background: #ffd7a8; color: var(--wk-ink); }
@@ -40,23 +43,26 @@ h1, h2, h3, h4 { font-family: var(--font-funnel-display), system-ui, sans-serif;
     @apply inline-flex items-center justify-center gap-2.5 rounded-full px-6 py-3.5 font-semibold
       focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-wk-accent
       disabled:cursor-not-allowed disabled:opacity-60;
-    transition: transform 160ms var(--wk-ease-out), box-shadow 200ms, background 200ms;
+    transition: transform 160ms var(--wk-ease-out), box-shadow 200ms ease, background-color 200ms ease;
   }
+  /* Retour au clic sur tous les boutons ; l'orange garde son enfoncement 3D. */
+  .wk-btn:not(:disabled):active { transform: scale(0.97); }
   .wk-btn-orange {
     @apply wk-btn bg-wk-accent text-white;
     box-shadow: 0 4px 0 #c24a0a, 0 8px 20px rgba(255, 106, 26, 0.35);
   }
-  .wk-btn-orange:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 6px 0 #c24a0a, 0 10px 24px rgba(255, 106, 26, 0.45); }
+  @media (hover: hover) and (pointer: fine) {
+    .wk-btn-orange:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 6px 0 #c24a0a, 0 10px 24px rgba(255, 106, 26, 0.45); }
+  }
   .wk-btn-orange:not(:disabled):active { transform: translateY(2px); box-shadow: 0 2px 0 #c24a0a; }
 
   .wk-btn-ink {
-    @apply wk-btn bg-wk-ink text-wk-paper hover:bg-black;
+    @apply wk-btn bg-wk-ink text-wk-paper can-hover:hover:bg-black;
     box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.12);
   }
-  .wk-btn-ink:not(:disabled):active { transform: translateY(1px); }
 
   .wk-btn-ghost {
-    @apply wk-btn border border-[rgba(26,21,18,0.12)] bg-white/70 text-wk-ink backdrop-blur hover:bg-white;
+    @apply wk-btn border border-[rgba(26,21,18,0.12)] bg-white/70 text-wk-ink backdrop-blur can-hover:hover:bg-white;
   }
 
   .wk-card {
@@ -81,21 +87,36 @@ h1, h2, h3, h4 { font-family: var(--font-funnel-display), system-ui, sans-serif;
   mix-blend-mode: multiply;
 }
 
-@keyframes wk-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-.wk-rise { animation: wk-rise 600ms var(--wk-ease-out) both; }
+@keyframes wk-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.wk-rise { animation: wk-rise 500ms var(--wk-ease-out) both; }
 
 @keyframes wk-draw { from { stroke-dashoffset: 420; } to { stroke-dashoffset: 0; } }
-.wk-draw { stroke-dasharray: 420; animation: wk-draw 900ms var(--wk-ease-out) 400ms both; }
+.wk-draw { stroke-dasharray: 420; animation: wk-draw 900ms var(--wk-ease-out) 300ms both; }
 
+/* Décoratif, vu une fois par visite : mouvement lent et ample. */
 @keyframes wk-float { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-8px) rotate(1deg); } }
 .wk-float { animation: wk-float 6s ease-in-out infinite; }
 
-@keyframes wk-drawer-in { from { transform: translateX(100%); } to { transform: none; } }
-.wk-drawer-in { animation: wk-drawer-in 260ms var(--wk-ease-out) both; }
-@keyframes wk-fade-in { from { opacity: 0; } to { opacity: 1; } }
-.wk-fade-in { animation: wk-fade-in 200ms ease-out both; }
+/* ---------- Panier (tiroir) ----------
+   Toujours monté et piloté par data-open : une transition peut être inversée
+   en cours de route (ouvrir puis refermer vite), une animation d'entrée non.
+   Entrée : courbe de tiroir iOS. Sortie : plus rapide, le système répond. */
+.wk-sheet { visibility: hidden; transition: visibility 0s linear 200ms; }
+.wk-sheet[data-open="true"] { visibility: visible; transition-delay: 0s; }
+.wk-overlay { opacity: 0; transition: opacity 200ms ease; }
+.wk-sheet[data-open="true"] .wk-overlay { opacity: 1; transition-duration: 300ms; }
+.wk-drawer { transform: translateX(100%); transition: transform 200ms var(--wk-ease-out); }
+.wk-sheet[data-open="true"] .wk-drawer { transform: none; transition: transform 380ms var(--wk-ease-drawer); }
 
+@keyframes wk-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* Moins de mouvement ne veut pas dire aucun : on garde les fondus. */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .wk-rise, .wk-draw, .wk-float, .wk-drawer-in, .wk-fade-in { animation: none !important; stroke-dasharray: none; }
+  .wk-rise { animation: wk-fade 300ms ease both; }
+  .wk-draw { animation: none; stroke-dasharray: none; }
+  .wk-float { animation: none; }
+  .wk-drawer, .wk-sheet[data-open="true"] .wk-drawer { transform: none; transition: none; }
+  .wk-drawer { opacity: 0; transition: opacity 200ms ease; }
+  .wk-sheet[data-open="true"] .wk-drawer { opacity: 1; transition: opacity 200ms ease; }
 }

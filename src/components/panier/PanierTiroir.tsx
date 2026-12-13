@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Lock, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
+import { LoaderCircle, Lock, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { usePanier } from "./PanierProvider";
 import { euros } from "@/lib/config";
 
@@ -11,9 +11,14 @@ export default function PanierTiroir() {
   const { articles, total, ouvert, fermer, changerQuantite, retirer } = usePanier();
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
+  const fermerRef = useRef<HTMLButtonElement>(null);
+  const declencheur = useRef<Element | null>(null);
 
   useEffect(() => {
     if (!ouvert) return;
+    // Focus dans le tiroir à l'ouverture, rendu au déclencheur à la fermeture.
+    declencheur.current = document.activeElement;
+    fermerRef.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && fermer();
     document.addEventListener("keydown", onKey);
     const overflow = document.body.style.overflow;
@@ -21,10 +26,9 @@ export default function PanierTiroir() {
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = overflow;
+      (declencheur.current as HTMLElement | null)?.focus?.({ preventScroll: true });
     };
   }, [ouvert, fermer]);
-
-  if (!ouvert) return null;
 
   async function payer() {
     setEnvoi(true);
@@ -45,12 +49,20 @@ export default function PanierTiroir() {
   }
 
   return (
-    <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Panier">
-      <button type="button" aria-label="Fermer le panier" onClick={fermer} className="wk-fade-in absolute inset-0 bg-[rgba(26,21,18,0.35)]" />
-      <aside className="wk-drawer-in absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-wk-paper shadow-2xl">
+    <div
+      className="wk-sheet fixed inset-0 z-50"
+      data-open={ouvert}
+      inert={!ouvert}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Panier"
+      aria-hidden={!ouvert}
+    >
+      <button type="button" tabIndex={-1} aria-label="Fermer le panier" onClick={fermer} className="wk-overlay absolute inset-0 bg-[rgba(26,21,18,0.35)]" />
+      <aside className="wk-drawer absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-wk-paper shadow-2xl">
         <div className="flex items-center justify-between border-b border-[rgba(26,21,18,0.08)] px-5 py-4">
           <h2 className="font-display text-2xl">Ton panier</h2>
-          <button type="button" onClick={fermer} className="grid h-9 w-9 place-items-center rounded-full hover:bg-white" aria-label="Fermer">
+          <button ref={fermerRef} type="button" onClick={fermer} className="grid h-9 w-9 place-items-center rounded-full transition-[background-color,transform] duration-150 ease-out active:scale-[0.92] can-hover:hover:bg-white" aria-label="Fermer">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -78,17 +90,17 @@ export default function PanierTiroir() {
                   <div className="flex min-w-0 flex-1 flex-col">
                     <div className="flex items-start justify-between gap-2">
                       <p className="font-semibold leading-snug">{a.nom}</p>
-                      <button type="button" onClick={() => retirer(a.priceId)} className="text-[rgba(26,21,18,0.45)] hover:text-wk-accent" aria-label={`Retirer ${a.nom}`}>
+                      <button type="button" onClick={() => retirer(a.priceId)} className="text-[rgba(26,21,18,0.45)] transition-colors duration-150 can-hover:hover:text-wk-accent" aria-label={`Retirer ${a.nom}`}>
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
                     <p className="text-sm text-[rgba(26,21,18,0.6)]">{euros(a.prix)}</p>
                     <div className="mt-auto flex items-center gap-2 pt-2">
-                      <button type="button" onClick={() => changerQuantite(a.priceId, a.quantite - 1)} className="grid h-8 w-8 place-items-center rounded-full border border-[rgba(26,21,18,0.15)] bg-white" aria-label="Retirer un exemplaire">
+                      <button type="button" onClick={() => changerQuantite(a.priceId, a.quantite - 1)} className="grid h-8 w-8 place-items-center rounded-full border border-[rgba(26,21,18,0.15)] bg-white transition-transform duration-150 ease-out active:scale-[0.92]" aria-label="Retirer un exemplaire">
                         <Minus className="h-3.5 w-3.5" />
                       </button>
                       <span className="w-6 text-center font-semibold tabular-nums" aria-live="polite">{a.quantite}</span>
-                      <button type="button" onClick={() => changerQuantite(a.priceId, a.quantite + 1)} disabled={a.quantite >= 10} className="grid h-8 w-8 place-items-center rounded-full border border-[rgba(26,21,18,0.15)] bg-white disabled:opacity-40" aria-label="Ajouter un exemplaire">
+                      <button type="button" onClick={() => changerQuantite(a.priceId, a.quantite + 1)} disabled={a.quantite >= 10} className="grid h-8 w-8 place-items-center rounded-full border border-[rgba(26,21,18,0.15)] bg-white transition-transform duration-150 ease-out enabled:active:scale-[0.92] disabled:opacity-40" aria-label="Ajouter un exemplaire">
                         <Plus className="h-3.5 w-3.5" />
                       </button>
                     </div>
@@ -104,7 +116,8 @@ export default function PanierTiroir() {
               <p className="mt-1 text-xs text-[rgba(26,21,18,0.5)]">Livraison calculée à l&apos;étape suivante.</p>
               {erreur && <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{erreur}</p>}
               <button type="button" onClick={payer} disabled={envoi} className="wk-btn-orange mt-4 w-full">
-                <Lock className="h-4 w-4" /> {envoi ? "Ouverture du paiement…" : "Payer en toute sécurité"}
+                {envoi ? <LoaderCircle className="h-4 w-4 animate-[spin_700ms_linear_infinite]" /> : <Lock className="h-4 w-4" />}
+                {envoi ? "Ouverture du paiement…" : "Payer en toute sécurité"}
               </button>
               <p className="mt-3 text-center text-xs text-[rgba(26,21,18,0.5)]">
                 Tous les bénéfices financent l&apos;association.

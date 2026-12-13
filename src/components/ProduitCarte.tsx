@@ -15,7 +15,7 @@ export default function ProduitCarte({ produit }: { produit: Produit }) {
             alt={produit.nom}
             fill
             sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+            className="object-cover transition-transform duration-[400ms] ease-[cubic-bezier(0.23,1,0.32,1)] can-hover:group-hover:scale-[1.04]"
           />
         ) : (
           <Image src="/foxy/bonjour.svg" alt="" fill className="object-contain p-12" />
@@ -26,7 +26,7 @@ export default function ProduitCarte({ produit }: { produit: Produit }) {
       <div className="mt-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="font-display text-xl leading-tight">
-            <Link href={lien} className="hover:text-wk-accent">{produit.nom}</Link>
+            <Link href={lien} className="transition-colors duration-150 can-hover:hover:text-wk-accent">{produit.nom}</Link>
           </h3>
           {produit.description && <p className="mt-1 line-clamp-2 text-sm text-[rgba(26,21,18,0.6)]">{produit.description}</p>}
         </div>
