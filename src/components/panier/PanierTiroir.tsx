@@ -1,0 +1,118 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { Lock, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
+import { usePanier } from "./PanierProvider";
+import { euros } from "@/lib/config";
+
+export default function PanierTiroir() {
+  const { articles, total, ouvert, fermer, changerQuantite, retirer } = usePanier();
+  const [envoi, setEnvoi] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!ouvert) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && fermer();
+    document.addEventListener("keydown", onKey);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+    };
+  }, [ouvert, fermer]);
+
+  if (!ouvert) return null;
+
+  async function payer() {
+    setEnvoi(true);
+    setErreur(null);
+    try {
+      const res = await fetch("/api/checkout/boutique", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lignes: articles.map((a) => ({ priceId: a.priceId, quantite: a.quantite })) }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.url) throw new Error(data.erreur ?? "Paiement indisponible.");
+      window.location.assign(data.url);
+    } catch (e) {
+      setErreur(e instanceof Error ? e.message : "Paiement indisponible.");
+      setEnvoi(false);
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Panier">
+      <button type="button" aria-label="Fermer le panier" onClick={fermer} className="wk-fade-in absolute inset-0 bg-[rgba(26,21,18,0.35)]" />
+      <aside className="wk-drawer-in absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-wk-paper shadow-2xl">
+        <div className="flex items-center justify-between border-b border-[rgba(26,21,18,0.08)] px-5 py-4">
+          <h2 className="font-display text-2xl">Ton panier</h2>
+          <button type="button" onClick={fermer} className="grid h-9 w-9 place-items-center rounded-full hover:bg-white" aria-label="Fermer">
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        {articles.length === 0 ? (
+          <div className="flex flex-1 flex-col items-center justify-center gap-4 px-8 text-center">
+            <Image src="/foxy/cherche.svg" alt="" width={120} height={120} />
+            <p className="text-[rgba(26,21,18,0.65)]">Ton panier est vide pour l&apos;instant.</p>
+            <Link href="/boutique" onClick={fermer} className="wk-btn-ink">
+              <ShoppingBag className="h-4 w-4" /> Voir la boutique
+            </Link>
+          </div>
+        ) : (
+          <>
+            <ul className="flex-1 divide-y divide-[rgba(26,21,18,0.08)] overflow-y-auto px-5">
+              {articles.map((a) => (
+                <li key={a.priceId} className="flex gap-4 py-4">
+                  <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-wk-paper-2">
+                    {a.image ? (
+                      <Image src={a.image} alt="" fill sizes="80px" className="object-cover" />
+                    ) : (
+                      <Image src="/foxy/bonjour.svg" alt="" fill sizes="80px" className="object-contain p-2" />
+                    )}
+                  </div>
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="font-semibold leading-snug">{a.nom}</p>
+                      <button type="button" onClick={() => retirer(a.priceId)} className="text-[rgba(26,21,18,0.45)] hover:text-wk-accent" aria-label={`Retirer ${a.nom}`}>
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                    <p className="text-sm text-[rgba(26,21,18,0.6)]">{euros(a.prix)}</p>
+                    <div className="mt-auto flex items-center gap-2 pt-2">
+                      <button type="button" onClick={() => changerQuantite(a.priceId, a.quantite - 1)} className="grid h-8 w-8 place-items-center rounded-full border border-[rgba(26,21,18,0.15)] bg-white" aria-label="Retirer un exemplaire">
+                        <Minus className="h-3.5 w-3.5" />
+                      </button>
+                      <span className="w-6 text-center font-semibold tabular-nums" aria-live="polite">{a.quantite}</span>
+                      <button type="button" onClick={() => changerQuantite(a.priceId, a.quantite + 1)} disabled={a.quantite >= 10} className="grid h-8 w-8 place-items-center rounded-full border border-[rgba(26,21,18,0.15)] bg-white disabled:opacity-40" aria-label="Ajouter un exemplaire">
+                        <Plus className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <div className="border-t border-[rgba(26,21,18,0.08)] px-5 py-5">
+              <div className="flex items-baseline justify-between">
+                <span className="text-sm text-[rgba(26,21,18,0.6)]">Sous-total</span>
+                <span className="font-display text-2xl">{euros(total)}</span>
+              </div>
+              <p className="mt-1 text-xs text-[rgba(26,21,18,0.5)]">Livraison calculée à l&apos;étape suivante.</p>
+              {erreur && <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{erreur}</p>}
+              <button type="button" onClick={payer} disabled={envoi} className="wk-btn-orange mt-4 w-full">
+                <Lock className="h-4 w-4" /> {envoi ? "Ouverture du paiement…" : "Payer en toute sécurité"}
+              </button>
+              <p className="mt-3 text-center text-xs text-[rgba(26,21,18,0.5)]">
+                Tous les bénéfices financent l&apos;association.
+              </p>
+            </div>
+          </>
+        )}
+      </aside>
+    </div>
+  );
+}

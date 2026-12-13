@@ -1,0 +1,101 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Jetons repris de workyt.fr — Funnel Display (titres) + Montserrat (texte). */
+:root {
+  --wk-accent: #ff6a1a;
+  --wk-accent-2: #ffb547;
+  --wk-accent-3: #6ec1e4;
+  --wk-accent-4: #7ed957;
+  --wk-ink: #1a1512;
+  --wk-paper: #fdfaf4;
+  --wk-paper-2: #f5efe3;
+  --wk-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+html { scroll-behavior: smooth; }
+body {
+  background: var(--wk-paper);
+  color: var(--wk-ink);
+  font-family: var(--font-montserrat), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4 { font-family: var(--font-funnel-display), system-ui, sans-serif; }
+::selection { background: #ffd7a8; color: var(--wk-ink); }
+
+@layer components {
+  .wk-kicker {
+    @apply font-mono flex items-center gap-3 text-[11px] uppercase tracking-[0.2em] text-[rgba(26,21,18,0.55)];
+  }
+  .wk-kicker::before {
+    content: "";
+    @apply inline-block w-10 border-t border-[rgba(26,21,18,0.3)];
+  }
+  .wk-title {
+    @apply font-display tracking-[-0.025em] leading-[0.92];
+  }
+
+  .wk-btn {
+    @apply inline-flex items-center justify-center gap-2.5 rounded-full px-6 py-3.5 font-semibold
+      focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-wk-accent
+      disabled:cursor-not-allowed disabled:opacity-60;
+    transition: transform 160ms var(--wk-ease-out), box-shadow 200ms, background 200ms;
+  }
+  .wk-btn-orange {
+    @apply wk-btn bg-wk-accent text-white;
+    box-shadow: 0 4px 0 #c24a0a, 0 8px 20px rgba(255, 106, 26, 0.35);
+  }
+  .wk-btn-orange:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 6px 0 #c24a0a, 0 10px 24px rgba(255, 106, 26, 0.45); }
+  .wk-btn-orange:not(:disabled):active { transform: translateY(2px); box-shadow: 0 2px 0 #c24a0a; }
+
+  .wk-btn-ink {
+    @apply wk-btn bg-wk-ink text-wk-paper hover:bg-black;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+  .wk-btn-ink:not(:disabled):active { transform: translateY(1px); }
+
+  .wk-btn-ghost {
+    @apply wk-btn border border-[rgba(26,21,18,0.12)] bg-white/70 text-wk-ink backdrop-blur hover:bg-white;
+  }
+
+  .wk-card {
+    @apply rounded-[28px] border border-[rgba(26,21,18,0.1)] bg-white shadow-[0_1px_0_rgba(26,21,18,0.04),0_24px_60px_-28px_rgba(26,21,18,0.25)];
+  }
+  .wk-chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-[rgba(26,21,18,0.12)] bg-white px-2.5 py-1 text-xs font-semibold;
+  }
+}
+
+/* Trame de cahier : lignes horizontales fines, comme sur workyt.fr */
+.wk-notebook {
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 31px, rgba(26, 21, 18, 0.05) 31px, rgba(26, 21, 18, 0.05) 32px);
+}
+.wk-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/noise.webp");
+  opacity: 0.06;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+@keyframes wk-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.wk-rise { animation: wk-rise 600ms var(--wk-ease-out) both; }
+
+@keyframes wk-draw { from { stroke-dashoffset: 420; } to { stroke-dashoffset: 0; } }
+.wk-draw { stroke-dasharray: 420; animation: wk-draw 900ms var(--wk-ease-out) 400ms both; }
+
+@keyframes wk-float { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-8px) rotate(1deg); } }
+.wk-float { animation: wk-float 6s ease-in-out infinite; }
+
+@keyframes wk-drawer-in { from { transform: translateX(100%); } to { transform: none; } }
+.wk-drawer-in { animation: wk-drawer-in 260ms var(--wk-ease-out) both; }
+@keyframes wk-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.wk-fade-in { animation: wk-fade-in 200ms ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .wk-rise, .wk-draw, .wk-float, .wk-drawer-in, .wk-fade-in { animation: none !important; stroke-dasharray: none; }
+}
