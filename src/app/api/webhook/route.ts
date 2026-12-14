@@ -30,7 +30,15 @@ export async function POST(req: Request) {
       const montant = euros(s.amount_total ?? 0, { decimals: true });
       const nom = s.customer_details?.name ?? "Quelqu'un";
       if (s.metadata?.type === "boutique") {
-        await notifierDiscord(`🛍️ Nouvelle commande boutique : **${montant}** — ${nom}. À préparer depuis Stripe.`);
+        let envoi = "";
+        try {
+          const detail = await stripe().checkout.sessions.retrieve(s.id, { expand: ["shipping_cost.shipping_rate"] });
+          const tarif = detail.shipping_cost?.shipping_rate;
+          const adresse = detail.collected_information?.shipping_details?.address;
+          if (tarif && typeof tarif !== "string") envoi = ` · ${tarif.display_name}`;
+          if (adresse) envoi += ` → ${adresse.postal_code ?? ""} ${adresse.city ?? ""} (${adresse.country ?? ""})`;
+        } catch {}
+        await notifierDiscord(`🛍️ Nouvelle commande boutique : **${montant}** — ${nom}${envoi}. À préparer depuis Stripe.`);
       } else if (s.metadata?.frequence === "mensuel") {
         await notifierDiscord(`🧡 Nouveau soutien mensuel : **${montant}/mois** — merci ${nom} !`);
       } else {

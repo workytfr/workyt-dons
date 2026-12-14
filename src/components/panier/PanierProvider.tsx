@@ -8,6 +8,8 @@ export type ArticlePanier = {
   nom: string;
   prix: number; // centimes, indicatif : Stripe recalcule le total
   image: string | null;
+  /** Article à expédier (absent dans les anciens paniers : on suppose oui). */
+  livraison?: boolean;
   quantite: number;
 };
 

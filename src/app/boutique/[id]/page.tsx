@@ -6,6 +6,7 @@ import { ArrowLeft, Heart, Lock, Truck } from "lucide-react";
 import AjouterAuPanier from "@/components/panier/AjouterAuPanier";
 import { lireProduit } from "@/lib/products";
 import { BOUTIQUE_ACTIVE, euros } from "@/lib/config";
+import { ZONES, seuilOffert } from "@/lib/livraison";
 
 export const revalidate = 300;
 
@@ -64,13 +65,24 @@ export default async function FicheProduit({ params }: Props) {
             <AjouterAuPanier
               grand
               epuise={produit.epuise}
-              article={{ priceId: produit.priceId, produitId: produit.id, nom: produit.nom, prix: produit.prix, image: produit.image }}
+              article={{ priceId: produit.priceId, produitId: produit.id, nom: produit.nom, prix: produit.prix, image: produit.image, livraison: produit.livraison }}
             />
           </div>
 
           <ul className="mt-10 space-y-3 border-t border-[rgba(26,21,18,0.1)] pt-6 text-sm text-[rgba(26,21,18,0.7)]">
             <li className="flex gap-3"><Heart className="h-4 w-4 shrink-0 text-wk-accent" /> Les bénéfices financent l&apos;association Workyt.</li>
-            {produit.livraison && <li className="flex gap-3"><Truck className="h-4 w-4 shrink-0 text-wk-accent" /> Expédié par les bénévoles de l&apos;association.</li>}
+            {produit.livraison && (
+              <li className="flex gap-3">
+                <Truck className="h-4 w-4 shrink-0 text-wk-accent" />
+                <span>
+                  Expédié par les bénévoles · {ZONES.map((z) => {
+                    const min = Math.min(...z.options.map((o) => o.montant));
+                    const seuil = seuilOffert(z);
+                    return `${z.nom} : ${min === 0 ? "gratuit" : euros(min)}${seuil != null ? `, offerte dès ${euros(seuil)}` : ""}`;
+                  }).join(" · ")}
+                </span>
+              </li>
+            )}
             <li className="flex gap-3"><Lock className="h-4 w-4 shrink-0 text-wk-accent" /> Paiement sécurisé par Stripe.</li>
           </ul>
         </div>

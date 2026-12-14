@@ -41,7 +41,20 @@ Créer un produit dans Stripe › Catalogue de produits :
    | `epuise` | `oui` | affiché mais non commandable |
 
 Le catalogue est relu toutes les 5 minutes. Les prix du panier sont revérifiés chez Stripe au paiement.
-Frais de port : créer des tarifs de livraison (`shr_…`) et les lister dans `STRIPE_SHIPPING_RATES`.
+### Frais de port
+
+Tout est dans **`src/lib/livraison.ts`** : zones (pays acceptés), options, montants, délais, seuil de livraison offerte.
+
+| Zone | Pays | Tarif par défaut |
+|---|---|---|
+| France | FR, MC | Colissimo suivi 5,90 €, **offerte dès 50 €** |
+| Europe | BE, LU, CH | Colissimo international 12,90 € |
+
+Le client choisit sa zone dans le panier (affichage des frais, du total et de la jauge « plus que X € »).
+Stripe n'accepte ensuite qu'une adresse dans cette zone. Le seuil est calculé côté serveur avec les prix Stripe.
+Jusqu'à 5 options par zone (ex. remise en main propre à 0 €, exemple commenté dans le fichier).
+Les articles avec la métadonnée `livraison=non` n'entraînent pas de frais de port.
+`STRIPE_SHIPPING_RATES` (IDs `shr_…`) remplace cette grille si on préfère gérer les tarifs dans Stripe.
 Les commandes à expédier sont dans Stripe › Paiements (adresse de livraison incluse).
 
 Avant d'ouvrir la boutique : compléter les passages `[…]` de `src/app/cgv/page.tsx` (RNA, adresse, délai, médiateur).

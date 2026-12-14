@@ -5,7 +5,8 @@ import { notFound } from "next/navigation";
 import { Heart, Truck } from "lucide-react";
 import ProduitCarte from "@/components/ProduitCarte";
 import { listerProduits } from "@/lib/products";
-import { BOUTIQUE_ACTIVE } from "@/lib/config";
+import { BOUTIQUE_ACTIVE, euros } from "@/lib/config";
+import { ZONES, seuilOffert } from "@/lib/livraison";
 
 export const revalidate = 300;
 
@@ -31,7 +32,8 @@ export default async function Boutique() {
             </h1>
             <ul className="wk-rise mt-8 flex flex-wrap gap-2" style={{ animationDelay: "0.16s" }}>
               <li className="wk-chip"><Heart className="h-3.5 w-3.5 text-wk-accent" /> Bénéfices reversés à l&apos;asso</li>
-              <li className="wk-chip"><Truck className="h-3.5 w-3.5 text-wk-accent" /> Livraison France, Belgique, Suisse, Luxembourg</li>
+              <li className="wk-chip"><Truck className="h-3.5 w-3.5 text-wk-accent" /> {seuilOffert(ZONES[0]) != null ? `Livraison offerte dès ${euros(seuilOffert(ZONES[0])!)} en France` : "Livraison en France"}</li>
+              <li className="wk-chip">Envoi aussi en Belgique, au Luxembourg et en Suisse</li>
             </ul>
           </div>
           <Image src="/foxy/points.svg" alt="" width={160} height={160} className="wk-float hidden h-36 w-36 md:block" />

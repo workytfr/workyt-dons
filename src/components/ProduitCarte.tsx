@@ -35,7 +35,7 @@ export default function ProduitCarte({ produit }: { produit: Produit }) {
       <div className="mt-4">
         <AjouterAuPanier
           epuise={produit.epuise}
-          article={{ priceId: produit.priceId, produitId: produit.id, nom: produit.nom, prix: produit.prix, image: produit.image }}
+          article={{ priceId: produit.priceId, produitId: produit.id, nom: produit.nom, prix: produit.prix, image: produit.image, livraison: produit.livraison }}
         />
       </div>
     </article>

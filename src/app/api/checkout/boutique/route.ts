@@ -3,6 +3,7 @@ import type Stripe from "stripe";
 import { stripe, isStripeConfigured } from "@/lib/stripe";
 import { estProduitBoutique } from "@/lib/products";
 import { BOUTIQUE_ACTIVE, MAX_QUANTITE, SITE_URL } from "@/lib/config";
+import { montantOption, trouverZone, ZONE_PAR_DEFAUT, type ZoneLivraison } from "@/lib/livraison";
 
 type Ligne = { priceId: string; quantite: number };
 
@@ -26,17 +27,22 @@ export async function POST(req: Request) {
   }
 
   let lignes: Ligne[] | null = null;
+  let zone: ZoneLivraison | undefined;
   try {
-    lignes = lireLignes((await req.json())?.lignes);
+    const corps = await req.json();
+    lignes = lireLignes(corps?.lignes);
+    zone = trouverZone(corps?.zone ?? ZONE_PAR_DEFAUT);
   } catch {}
   if (!lignes) return NextResponse.json({ erreur: "Panier invalide." }, { status: 400 });
+  if (!zone) return NextResponse.json({ erreur: "Zone de livraison inconnue." }, { status: 400 });
 
   // On ne fait jamais confiance au panier du navigateur : chaque prix est relu
   // chez Stripe et doit appartenir à un produit actif de la boutique.
   let livraison = false;
+  let sousTotal = 0; // calculé avec les prix Stripe, jamais ceux du navigateur
   try {
     const prix = await Promise.all(lignes.map((l) => stripe().prices.retrieve(l.priceId, { expand: ["product"] })));
-    for (const p of prix) {
+    for (const [i, p] of prix.entries()) {
       const produit = p.product as Stripe.Product | Stripe.DeletedProduct;
       if (!p.active || p.type !== "one_time" || p.currency !== "eur" || ("deleted" in produit && produit.deleted)) {
         return NextResponse.json({ erreur: "Un article n'est plus disponible." }, { status: 409 });
@@ -46,15 +52,40 @@ export async function POST(req: Request) {
         return NextResponse.json({ erreur: `« ${prod.name} » n'est plus disponible.` }, { status: 409 });
       }
       if (prod.metadata.livraison !== "non") livraison = true;
+      sousTotal += (p.unit_amount ?? 0) * lignes[i].quantite;
     }
   } catch {
     return NextResponse.json({ erreur: "Un article du panier est introuvable." }, { status: 409 });
   }
 
-  const tarifs = (process.env.STRIPE_SHIPPING_RATES ?? "")
+  // Tarifs créés dans Stripe (prioritaires s'ils sont renseignés), sinon la
+  // grille de src/lib/livraison.ts.
+  const tarifsStripe = (process.env.STRIPE_SHIPPING_RATES ?? "")
     .split(",")
     .map((s) => s.trim())
     .filter((s) => s.startsWith("shr_"));
+  const zoneLivraison = zone;
+  const shipping_options: Stripe.Checkout.SessionCreateParams.ShippingOption[] = tarifsStripe.length
+    ? tarifsStripe.map((shipping_rate) => ({ shipping_rate }))
+    : zoneLivraison.options.slice(0, 5).map((o) => {
+        const montant = montantOption(o, sousTotal);
+        return {
+          shipping_rate_data: {
+            type: "fixed_amount",
+            display_name: montant === 0 && o.montant > 0 ? `${o.nom} — offerte` : o.nom,
+            fixed_amount: { amount: montant, currency: "eur" },
+            ...(o.delai
+              ? {
+                  delivery_estimate: {
+                    minimum: { unit: "business_day", value: o.delai[0] },
+                    maximum: { unit: "business_day", value: o.delai[1] },
+                  },
+                }
+              : {}),
+            metadata: { zone: zoneLivraison.id, option: o.id },
+          },
+        };
+      });
 
   try {
     const session = await stripe().checkout.sessions.create({
@@ -67,11 +98,13 @@ export async function POST(req: Request) {
       phone_number_collection: { enabled: livraison },
       ...(livraison
         ? {
-            shipping_address_collection: { allowed_countries: ["FR", "BE", "CH", "LU", "MC"] },
-            ...(tarifs.length ? { shipping_options: tarifs.map((shipping_rate) => ({ shipping_rate })) } : {}),
+            shipping_address_collection: {
+              allowed_countries: zoneLivraison.pays as Stripe.Checkout.SessionCreateParams.ShippingAddressCollection.AllowedCountry[],
+            },
+            shipping_options,
           }
         : {}),
-      metadata: { type: "boutique" },
+      metadata: { type: "boutique", ...(livraison ? { zone: zoneLivraison.id } : {}) },
       payment_intent_data: { metadata: { type: "boutique" }, description: "Commande boutique Workyt" },
     });
     return NextResponse.json({ url: session.url });

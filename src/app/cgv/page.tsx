@@ -32,7 +32,8 @@ const SECTIONS: { titre: string; texte: string[] }[] = [
   {
     titre: "4. Livraison",
     texte: [
-      "Les commandes sont expédiées en France, Belgique, Suisse, Luxembourg et Monaco, dans un délai indicatif de [X] jours ouvrés. Les commandes sont préparées par des bénévoles.",
+      "Les commandes sont expédiées en France métropolitaine, à Monaco, en Belgique, au Luxembourg et en Suisse. Les frais et délais de livraison dépendent de la zone et sont indiqués dans le panier puis sur la page de paiement, avant toute validation. Les commandes sont préparées par des bénévoles ; les délais sont donc indicatifs.",
+      "Pour la Suisse, d'éventuels droits de douane ou taxes d'importation restent à la charge du destinataire.",
     ],
   },
   {
